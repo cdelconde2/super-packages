@@ -8,6 +8,7 @@ import type { MentionStyleConfig } from '../native/types';
 export interface EditorHTMLConfig {
   initialContent?: string;
   placeholder?: string;
+  titlePlaceholder?: string;
   editable?: boolean;
   autoFocus?: boolean;
   mentionStyles?: MentionStyleConfig;
@@ -39,6 +40,7 @@ export function generateEditorHTML(config: EditorHTMLConfig = {}): string {
   const {
     initialContent = '',
     placeholder = 'Start writing...',
+    titlePlaceholder = 'Note title...',
     editable = true,
     autoFocus = false,
     mentionStyles,
@@ -46,7 +48,12 @@ export function generateEditorHTML(config: EditorHTMLConfig = {}): string {
   } = config;
 
   const mentionStylesCSS = getMentionStylesCSS(mentionStyles);
-  const escapedContent = JSON.stringify(initialContent);
+  
+  // For empty content, start with H1
+  const contentToUse = (!initialContent || initialContent === '' || initialContent === '<p></p>') 
+    ? '<h1></h1>' 
+    : initialContent;
+  const escapedContent = JSON.stringify(contentToUse);
 
   return `
 <!DOCTYPE html>
@@ -95,8 +102,8 @@ export function generateEditorHTML(config: EditorHTMLConfig = {}): string {
       outline: none;
     }
 
-    /* Placeholder */
-    .ProseMirror p.is-editor-empty:first-child::before {
+    /* Placeholder - supports both paragraphs and headings */
+    .ProseMirror .is-empty::before {
       content: attr(data-placeholder);
       float: left;
       color: #94a3b8;
@@ -294,10 +301,14 @@ export function generateEditorHTML(config: EditorHTMLConfig = {}): string {
 
   <script type="module">
     // TipTap imports via CDN (using esm.sh)
-    import { Editor } from 'https://esm.sh/@tiptap/core@2.1.16';
+    import { Editor, Extension } from 'https://esm.sh/@tiptap/core@2.1.16';
     import StarterKit from 'https://esm.sh/@tiptap/starter-kit@2.1.16';
     import Placeholder from 'https://esm.sh/@tiptap/extension-placeholder@2.1.16';
     import { Node, mergeAttributes } from 'https://esm.sh/@tiptap/core@2.1.16';
+
+    // Configuration values
+    const TITLE_PLACEHOLDER = ${JSON.stringify(titlePlaceholder)};
+    const CONTENT_PLACEHOLDER = ${JSON.stringify(placeholder)};
 
     // Bridge functions
     function sendToRN(message) {
@@ -534,8 +545,14 @@ export function generateEditorHTML(config: EditorHTMLConfig = {}): string {
           history: { depth: 100 },
         }),
         Placeholder.configure({
-          placeholder: ${JSON.stringify(placeholder)},
-          emptyEditorClass: 'is-editor-empty',
+          placeholder: ({ node }) => {
+            // Show "Note title..." for first H1, regular placeholder for others
+            if (node.type.name === 'heading' && node.attrs.level === 1) {
+              return TITLE_PLACEHOLDER;
+            }
+            return CONTENT_PLACEHOLDER;
+          },
+          includeChildren: true,
         }),
         MentionExtension,
       ],

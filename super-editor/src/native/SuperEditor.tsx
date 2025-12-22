@@ -53,6 +53,7 @@ export const SuperEditor = forwardRef<SuperEditorRef, SuperEditorComponentProps>
       editorStyles,
       mentionStyles,
       placeholder = 'Start writing...',
+      titlePlaceholder = 'Note title...',
       editable = true,
       autoFocus = false,
       style,
@@ -81,12 +82,13 @@ export const SuperEditor = forwardRef<SuperEditorRef, SuperEditorComponentProps>
       return generateEditorHTML({
         initialContent,
         placeholder,
+        titlePlaceholder,
         editable,
         autoFocus,
         mentionStyles,
         customStyles: editorStyles,
       });
-    }, [initialContent, placeholder, editable, autoFocus, mentionStyles, editorStyles]);
+    }, [initialContent, placeholder, titlePlaceholder, editable, autoFocus, mentionStyles, editorStyles]);
 
     // Handle WebView messages
     const handleMessage = useCallback((event: WebViewMessageEvent) => {

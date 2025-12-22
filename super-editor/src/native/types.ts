@@ -148,8 +148,10 @@ export interface SuperEditorProps {
   editorStyles?: string;
   /** Mention pill styles per entity type */
   mentionStyles?: MentionStyleConfig;
-  /** Placeholder text */
+  /** Placeholder text for regular content */
   placeholder?: string;
+  /** Placeholder text for the first line title (H1) */
+  titlePlaceholder?: string;
   /** Whether the editor is editable */
   editable?: boolean;
   /** Auto focus on mount */
