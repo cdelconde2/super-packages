@@ -507,6 +507,52 @@ export function generateEditorHTML(config: EditorHTMLConfig = {}): string {
       color: #475569;
     }
 
+    /* Task List Styles */
+    ul[data-type="taskList"] {
+      list-style: none;
+      padding-left: 0;
+      margin: 0 0 12px 0;
+    }
+
+    ul[data-type="taskList"] li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    ul[data-type="taskList"] li > label {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      margin-top: 3px;
+      cursor: pointer;
+    }
+
+    ul[data-type="taskList"] li > label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      accent-color: #3b82f6;
+    }
+
+    ul[data-type="taskList"] li > div {
+      flex: 1;
+      min-width: 0;
+    }
+
+    ul[data-type="taskList"] li[data-checked="true"] > div {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+
+    ul[data-type="taskList"] li > div p {
+      margin: 0;
+    }
+
     /* Custom mention styles */
     ${mentionStylesCSS}
 
@@ -522,6 +568,8 @@ export function generateEditorHTML(config: EditorHTMLConfig = {}): string {
     import { Editor, Extension } from 'https://esm.sh/@tiptap/core@2.1.16';
     import StarterKit from 'https://esm.sh/@tiptap/starter-kit@2.1.16';
     import Placeholder from 'https://esm.sh/@tiptap/extension-placeholder@2.1.16';
+    import TaskList from 'https://esm.sh/@tiptap/extension-task-list@2.1.16';
+    import TaskItem from 'https://esm.sh/@tiptap/extension-task-item@2.1.16';
     import { Node, mergeAttributes } from 'https://esm.sh/@tiptap/core@2.1.16';
 
     // Configuration values
@@ -1055,6 +1103,9 @@ export function generateEditorHTML(config: EditorHTMLConfig = {}): string {
         case 'setHorizontalRule':
           editor.chain().focus().setHorizontalRule().run();
           break;
+        case 'toggleTaskList':
+          editor.chain().focus().toggleTaskList().run();
+          break;
         case 'insertMention':
           editor.chain().focus().insertContent([
             { type: 'mention', attrs: command.payload },
@@ -1110,6 +1161,10 @@ export function generateEditorHTML(config: EditorHTMLConfig = {}): string {
         StarterKit.configure({
           heading: { levels: [1, 2, 3] },
           history: { depth: 100 },
+        }),
+        TaskList,
+        TaskItem.configure({
+          nested: true,
         }),
         Placeholder.configure({
           placeholder: ({ node }) => {

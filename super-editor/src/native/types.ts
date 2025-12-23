@@ -151,6 +151,7 @@ export type EditorCommandType =
   | 'toggleBlockquote'
   | 'toggleBulletList'
   | 'toggleOrderedList'
+  | 'toggleTaskList'
   | 'setHeading'
   | 'setParagraph'
   | 'setHorizontalRule'
