@@ -27,6 +27,13 @@ export {
   type MentionStyle,
   type MentionStyleConfig,
   type MentionData,
+  // File embed types
+  type ImageAlignment,
+  type FileEmbedAttrs,
+  type FileEmbedClickPayload,
+  type PasteImagePayload,
+  type InsertFileEmbedPayload,
+  type UpdateFileEmbedPayload,
   // Editor state
   type EditorState,
   initialEditorState,

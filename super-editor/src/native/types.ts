@@ -26,6 +26,37 @@ export interface MentionData {
 }
 
 // ============================================================================
+// File Embed Types
+// ============================================================================
+
+export type ImageAlignment = 'left' | 'center' | 'right';
+
+export interface FileEmbedAttrs {
+  /** File entity UUID (null while uploading) */
+  id: string | null;
+  /** Temporary ID for tracking during upload */
+  tempId: string | null;
+  /** File name */
+  name: string;
+  /** MIME type */
+  mimeType: string;
+  /** File size in bytes */
+  size: number | null;
+  /** Download URL (null while uploading) */
+  url: string | null;
+  /** Base64 data URL for optimistic display */
+  previewUrl: string | null;
+  /** True while upload in progress */
+  uploading: boolean;
+  /** Error message if upload failed */
+  error: string | null;
+  /** Image width in pixels */
+  width: number | null;
+  /** Image alignment */
+  alignment: ImageAlignment;
+}
+
+// ============================================================================
 // Editor State Types
 // ============================================================================
 
@@ -64,6 +95,8 @@ export type BridgeMessageType =
   | 'contentChange'
   | 'stateChange'
   | 'mentionClick'
+  | 'fileEmbedClick'
+  | 'pasteImage'
   | 'focus'
   | 'blur';
 
@@ -84,6 +117,24 @@ export interface MentionClickPayload {
   label: string;
 }
 
+export interface FileEmbedClickPayload {
+  id: string | null;
+  tempId: string | null;
+  name: string;
+  mimeType: string;
+  action: 'download' | 'retry' | 'delete' | 'align';
+  alignment?: ImageAlignment;
+}
+
+export interface PasteImagePayload {
+  /** Base64 data URL of the pasted image */
+  dataUrl: string;
+  /** MIME type of the image */
+  mimeType: string;
+  /** Temporary ID for tracking the upload */
+  tempId: string;
+}
+
 // ============================================================================
 // Editor Commands (RN -> WebView)
 // ============================================================================
@@ -102,7 +153,10 @@ export type EditorCommandType =
   | 'toggleOrderedList'
   | 'setHeading'
   | 'setParagraph'
+  | 'setHorizontalRule'
   | 'insertMention'
+  | 'insertFileEmbed'
+  | 'updateFileEmbed'
   | 'undo'
   | 'redo';
 
@@ -125,6 +179,15 @@ export interface InsertMentionPayload {
   label: string;
 }
 
+export interface InsertFileEmbedPayload extends Partial<FileEmbedAttrs> {}
+
+export interface UpdateFileEmbedPayload {
+  /** The temporary ID to find the embed to update */
+  tempId: string;
+  /** Fields to update */
+  updates: Partial<FileEmbedAttrs>;
+}
+
 // ============================================================================
 // Component Props
 // ============================================================================
@@ -138,6 +201,10 @@ export interface SuperEditorProps {
   onStateChange?: (state: EditorState) => void;
   /** Called when a mention is clicked */
   onMentionClick?: (id: string, type: string, label: string) => void;
+  /** Called when a file embed action is triggered */
+  onFileEmbedAction?: (payload: FileEmbedClickPayload) => void;
+  /** Called when an image is pasted - handle upload and call insertFileEmbed */
+  onPasteImage?: (payload: PasteImagePayload) => void;
   /** Called when editor gains focus */
   onFocus?: () => void;
   /** Called when editor loses focus */
@@ -182,6 +249,10 @@ export interface SuperEditorRef {
   blur: () => void;
   /** Insert a mention at cursor */
   insertMention: (id: string, type: string, label: string) => void;
+  /** Insert a file embed at cursor */
+  insertFileEmbed: (attrs: Partial<FileEmbedAttrs>) => void;
+  /** Update an existing file embed by tempId */
+  updateFileEmbed: (tempId: string, updates: Partial<FileEmbedAttrs>) => void;
   /** Execute a formatting command */
   executeCommand: (command: EditorCommandType, payload?: unknown) => void;
   /** Current editor state */

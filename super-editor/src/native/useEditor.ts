@@ -10,6 +10,9 @@ import type {
   EditorCommandType,
   MentionStyleConfig,
   SuperEditorRef,
+  FileEmbedAttrs,
+  FileEmbedClickPayload,
+  PasteImagePayload,
 } from './types';
 import { initialEditorState } from './types';
 
@@ -22,6 +25,10 @@ export interface UseEditorOptions {
   onStateChange?: (state: EditorState) => void;
   /** Called when a mention is clicked */
   onMentionClick?: (id: string, type: string, label: string) => void;
+  /** Called when a file embed action is triggered */
+  onFileEmbedAction?: (payload: FileEmbedClickPayload) => void;
+  /** Called when an image is pasted - handle upload and call insertFileEmbed */
+  onPasteImage?: (payload: PasteImagePayload) => void;
   /** Called when editor gains focus */
   onFocus?: () => void;
   /** Called when editor loses focus */
@@ -51,6 +58,10 @@ export interface UseEditorReturn {
   blur: () => void;
   /** Insert a mention */
   insertMention: (id: string, type: string, label: string) => void;
+  /** Insert a file embed */
+  insertFileEmbed: (attrs: Partial<FileEmbedAttrs>) => void;
+  /** Update an existing file embed by tempId */
+  updateFileEmbed: (tempId: string, updates: Partial<FileEmbedAttrs>) => void;
   /** Toggle bold */
   toggleBold: () => void;
   /** Toggle italic */
@@ -87,6 +98,8 @@ export function useEditor(options: UseEditorOptions = {}): UseEditorReturn {
     onContentChange,
     onStateChange,
     onMentionClick,
+    onFileEmbedAction,
+    onPasteImage,
     onFocus,
     onBlur,
     onReady,
@@ -138,6 +151,14 @@ export function useEditor(options: UseEditorOptions = {}): UseEditorReturn {
           );
           break;
 
+        case 'fileEmbedClick':
+          onFileEmbedAction?.(message.payload as FileEmbedClickPayload);
+          break;
+
+        case 'pasteImage':
+          onPasteImage?.(message.payload as PasteImagePayload);
+          break;
+
         case 'focus':
           onFocus?.();
           break;
@@ -149,7 +170,7 @@ export function useEditor(options: UseEditorOptions = {}): UseEditorReturn {
     } catch (e) {
       // Ignore non-JSON messages
     }
-  }, [onContentChange, onMentionClick, onFocus, onBlur, onReady]);
+  }, [onContentChange, onStateChange, onMentionClick, onFileEmbedAction, onPasteImage, onFocus, onBlur, onReady]);
 
   // Command shortcuts
   const setContent = useCallback((html: string) => {
@@ -170,6 +191,14 @@ export function useEditor(options: UseEditorOptions = {}): UseEditorReturn {
 
   const insertMention = useCallback((id: string, type: string, label: string) => {
     executeCommand('insertMention', { id, type, label });
+  }, [executeCommand]);
+
+  const insertFileEmbed = useCallback((attrs: Partial<FileEmbedAttrs>) => {
+    executeCommand('insertFileEmbed', attrs);
+  }, [executeCommand]);
+
+  const updateFileEmbed = useCallback((tempId: string, updates: Partial<FileEmbedAttrs>) => {
+    executeCommand('updateFileEmbed', { tempId, updates });
   }, [executeCommand]);
 
   const toggleBold = useCallback(() => {
@@ -225,9 +254,11 @@ export function useEditor(options: UseEditorOptions = {}): UseEditorReturn {
     focus,
     blur,
     insertMention,
+    insertFileEmbed,
+    updateFileEmbed,
     executeCommand,
     state,
-  }), [setContent, focus, blur, insertMention, executeCommand, state]);
+  }), [setContent, focus, blur, insertMention, insertFileEmbed, updateFileEmbed, executeCommand, state]);
 
   return {
     webViewRef,
@@ -239,6 +270,8 @@ export function useEditor(options: UseEditorOptions = {}): UseEditorReturn {
     focus,
     blur,
     insertMention,
+    insertFileEmbed,
+    updateFileEmbed,
     toggleBold,
     toggleItalic,
     toggleStrike,
