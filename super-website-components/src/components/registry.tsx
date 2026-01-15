@@ -136,3 +136,4 @@ export function hasComponent(type: string): boolean {
   return type in componentRegistry;
 }
 
+

@@ -434,3 +434,4 @@ export function getBorderColor(backgroundColor: string): string {
   return isDarkBackground(backgroundColor) ? "#334155" : "#e2e8f0";
 }
 
+
