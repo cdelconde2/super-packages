@@ -13,6 +13,10 @@
     "./server": {
       "import": "./dist/server.js",
       "types": "./dist/server.d.ts"
+    },
+    "./adapters": {
+      "import": "./dist/storage/adapters/index.js",
+      "types": "./dist/storage/adapters/index.d.ts"
     }
   },
   "scripts": {

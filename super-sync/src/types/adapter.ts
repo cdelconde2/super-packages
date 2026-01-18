@@ -75,10 +75,12 @@ export interface StorageAdapter {
 export interface QueryOptions {
   /** Filter by status */
   status?: string
-  /** Filter by parent ID */
+  /** Filter by parent ID (legacy - use dataFilter instead) */
   parentId?: string
   /** Filter by owner ID */
   ownerId?: string
+  /** Filter by data field values (e.g., { conversation_id: '...' }) */
+  dataFilter?: Record<string, string>
   /** Maximum number of results */
   limit?: number
   /** Offset for pagination */

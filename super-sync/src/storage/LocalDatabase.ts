@@ -59,6 +59,14 @@ export class LocalDatabase {
       params.push(options.ownerId)
     }
     
+    // Support filtering by data fields (e.g., { conversation_id: '...' })
+    if (options?.dataFilter) {
+      for (const [key, value] of Object.entries(options.dataFilter)) {
+        sql += ` AND json_extract(data, '$.${key}') = ?`
+        params.push(value)
+      }
+    }
+    
     const orderBy = options?.orderBy || 'updated_at'
     const orderDir = options?.orderDir || 'desc'
     sql += ` ORDER BY ${orderBy} ${orderDir.toUpperCase()}`

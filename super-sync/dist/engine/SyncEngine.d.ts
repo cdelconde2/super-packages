@@ -5,6 +5,23 @@ import type { Entity, CreateEntityInput, UpdateEntityInput } from '../types/enti
 import type { Conflict, SyncResult, SyncStatus } from '../types/sync';
 import type { StorageAdapter, Platform, QueryOptions } from '../types/adapter';
 import { SYNC_SCOPES } from '../network/scopes';
+/**
+ * Extended sync statistics including progress info
+ */
+export interface SyncStats {
+    entityCount: number;
+    schemaCount: number;
+    pendingMutations: number;
+    lastSyncTime: string | null;
+    isInitialSyncComplete: boolean;
+    /** Current sync phase (recent/coverage/incremental) */
+    phase?: string;
+    /** Progress during initial sync */
+    progress?: {
+        current: number;
+        total: number;
+    };
+}
 export interface SyncEngineConfig {
     /** Base URL of the API */
     apiUrl: string;
@@ -22,6 +39,8 @@ export interface SyncEngineConfig {
     syncScope?: keyof typeof SYNC_SCOPES;
     /** Callback when sync status changes */
     onSyncStatusChange?: (status: SyncStatus) => void;
+    /** Callback when sync stats change */
+    onSyncStatsChange?: (stats: SyncStats) => void;
     /** Callback when a conflict is detected */
     onConflict?: (conflict: Conflict) => void;
     /** Callback when sync completes */
@@ -40,6 +59,7 @@ export declare class SyncEngine {
     private syncClient;
     private mutationQueue;
     private _status;
+    private _stats;
     private syncTimer;
     private isOnline;
     private _organizationId;
@@ -70,13 +90,17 @@ export declare class SyncEngine {
      */
     get organizationId(): string;
     /**
-     * Get sync statistics for the current organization
+     * Current sync statistics (synchronous getter)
      */
-    getStats(): Promise<{
-        entityCount: number;
-        schemaCount: number;
-        pendingMutations: number;
-    }>;
+    get stats(): SyncStats;
+    /**
+     * Get sync statistics for the current organization (refreshes from DB)
+     */
+    getStats(): Promise<SyncStats>;
+    /**
+     * Update stats and notify listeners
+     */
+    private updateStats;
     /**
      * Switch to a different organization
      * Closes current database and opens the new org's database
@@ -107,6 +131,11 @@ export declare class SyncEngine {
      * Delete an entity
      */
     deleteEntity(id: string): Promise<void>;
+    /**
+     * Save entities from API responses to local cache
+     * Use this to cache data fetched directly from the API (not via sync)
+     */
+    saveEntities(entities: Entity[]): Promise<void>;
     /**
      * Perform a full sync (push then pull)
      */

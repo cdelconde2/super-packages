@@ -28,13 +28,14 @@ export type {
 export type {
   StorageAdapter,
   Platform,
+  QueryOptions,
 } from './types/adapter'
 
 // Sync scopes presets
 export { SYNC_SCOPES } from './network/scopes'
 
 // Engine (client-side)
-export { SyncEngine, type SyncEngineConfig } from './engine/SyncEngine'
+export { SyncEngine, type SyncEngineConfig, type SyncStats } from './engine/SyncEngine'
 
 // Storage utilities
 export { DatabaseManager, type OrgDatabaseInfo } from './storage/DatabaseManager'

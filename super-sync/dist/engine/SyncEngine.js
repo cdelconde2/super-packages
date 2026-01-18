@@ -15,6 +15,13 @@ export class SyncEngine {
     syncClient;
     mutationQueue;
     _status = 'idle';
+    _stats = {
+        entityCount: 0,
+        schemaCount: 0,
+        pendingMutations: 0,
+        lastSyncTime: null,
+        isInitialSyncComplete: false,
+    };
     syncTimer = null;
     isOnline = true;
     _organizationId;
@@ -92,7 +99,13 @@ export class SyncEngine {
         return this._organizationId;
     }
     /**
-     * Get sync statistics for the current organization
+     * Current sync statistics (synchronous getter)
+     */
+    get stats() {
+        return this._stats;
+    }
+    /**
+     * Get sync statistics for the current organization (refreshes from DB)
      */
     async getStats() {
         const schemas = await this.db.getSchemas();
@@ -102,11 +115,25 @@ export class SyncEngine {
             entityCount += entities.length;
         }
         const pendingCount = await this.mutationQueue.count();
-        return {
+        const lastSyncTime = await this.db.getSyncState('last_pull_timestamp');
+        const hasInitialSync = await this.hasCompletedInitialSync();
+        this._stats = {
             entityCount,
             schemaCount: schemas.length,
             pendingMutations: pendingCount,
+            lastSyncTime: lastSyncTime || null,
+            isInitialSyncComplete: hasInitialSync,
+            phase: this._stats.phase,
+            progress: this._stats.progress,
         };
+        return this._stats;
+    }
+    /**
+     * Update stats and notify listeners
+     */
+    updateStats(partial) {
+        this._stats = { ...this._stats, ...partial };
+        this.config.onSyncStatsChange?.(this._stats);
     }
     /**
      * Switch to a different organization
@@ -254,6 +281,15 @@ export class SyncEngine {
         });
         this.scheduleSync();
     }
+    /**
+     * Save entities from API responses to local cache
+     * Use this to cache data fetched directly from the API (not via sync)
+     */
+    async saveEntities(entities) {
+        for (const entity of entities) {
+            await this.db.saveEntity(entity);
+        }
+    }
     // ─────────────────────────────────────────────────────────
     // Sync Operations
     // ─────────────────────────────────────────────────────────
@@ -265,12 +301,21 @@ export class SyncEngine {
             return { pulled: 0, pushed: 0, conflicts: [] };
         }
         this.setStatus('syncing');
+        this.updateStats({ phase: 'incremental' });
         try {
             // Push first
             const pushResult = await this.push();
             // Then pull
             const pullResult = await this.pull();
             this.setStatus('idle');
+            // Update stats after sync
+            const lastSyncTime = new Date().toISOString();
+            await this.getStats(); // Refresh counts from DB
+            this.updateStats({
+                lastSyncTime,
+                phase: undefined,
+                progress: undefined,
+            });
             const result = {
                 pulled: pullResult.count,
                 pushed: pushResult.count,
@@ -306,6 +351,10 @@ export class SyncEngine {
             // ─────────────────────────────────────────────────────────
             // Phase 1: Recent - fetch X most recent entities
             // ─────────────────────────────────────────────────────────
+            this.updateStats({
+                phase: 'recent',
+                progress: { current: 0, total: scopeConfig.recentCount },
+            });
             this.config.onSyncProgress?.({
                 phase: 'recent',
                 current: 0,
@@ -334,6 +383,12 @@ export class SyncEngine {
                 totalPulled += response.entities.length;
                 cursor = response.cursor || undefined;
                 hasMore = response.hasMore;
+                // Update stats with progress
+                this.updateStats({
+                    entityCount: totalPulled,
+                    schemaCount: Object.keys(schemaCounts).length,
+                    progress: { current: totalPulled, total: scopeConfig.recentCount },
+                });
                 this.config.onSyncProgress?.({
                     phase: 'recent',
                     current: totalPulled,
@@ -351,6 +406,11 @@ export class SyncEngine {
                 const needed = scopeConfig.minPerSchema - currentCount;
                 if (needed <= 0)
                     continue;
+                // Update stats for coverage phase
+                this.updateStats({
+                    phase: 'coverage',
+                    progress: { current: totalPulled, total: -1 },
+                });
                 this.config.onSyncProgress?.({
                     phase: 'coverage',
                     current: totalPulled,
@@ -372,11 +432,26 @@ export class SyncEngine {
                 }
                 totalPulled += response.entities.length;
                 schemaCounts[schemaKey] = currentCount + response.entities.length;
+                // Update stats with new count
+                this.updateStats({
+                    entityCount: totalPulled,
+                    schemaCount: Object.keys(schemaCounts).length,
+                });
             }
             // Update last pull timestamp
-            await this.db.setSyncState('last_pull_timestamp', new Date().toISOString());
+            const lastSyncTime = new Date().toISOString();
+            await this.db.setSyncState('last_pull_timestamp', lastSyncTime);
             await this.db.setSyncState('initial_sync_complete', 'true');
             this.setStatus('idle');
+            // Final stats update
+            this.updateStats({
+                entityCount: totalPulled,
+                schemaCount: schemaKeys.length,
+                lastSyncTime,
+                isInitialSyncComplete: true,
+                phase: undefined,
+                progress: undefined,
+            });
             const result = {
                 pulled: totalPulled,
                 pushed: 0,
