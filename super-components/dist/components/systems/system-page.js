@@ -23,7 +23,7 @@ function defaultEntityTransform(entity) {
 // ============================================================================
 // SystemPage Component
 // ============================================================================
-export function SystemPage({ systemKey, schemaKey, basePath, navigation, api, entityTransform, entityLabelSingular, entityLabelPlural, onAdd, onDelete, onAction, enableFolders = false, folderEntityType, onCreateFolder, onMoveToFolder, customEmptyState, headerContent, footerContent, sidebarContent, viewConfig: viewConfigOverride, renderEntityList, renderContent, initialLimit = 100, includeEntities = true, }) {
+export function SystemPage({ systemKey, schemaKey, basePath, navigation, api, localCache, entityTransform, entityLabelSingular, entityLabelPlural, onAdd, onDelete, onAction, enableFolders = false, folderEntityType, onCreateFolder, onMoveToFolder, customEmptyState, headerContent, footerContent, sidebarContent, viewConfig: viewConfigOverride, renderEntityList, renderContent, initialLimit = 100, includeEntities = true, }) {
     // Transform with default fallback
     const transform = entityTransform || defaultEntityTransform;
     // System loader hook
@@ -32,6 +32,7 @@ export function SystemPage({ systemKey, schemaKey, basePath, navigation, api, en
         entityTransform: transform,
         limit: initialLimit,
         includeEntities,
+        localCache,
     });
     // Use view config override if provided
     const effectiveConfig = viewConfigOverride || config;

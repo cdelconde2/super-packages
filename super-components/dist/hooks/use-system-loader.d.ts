@@ -9,6 +9,26 @@ export interface SystemLoaderState<T> {
     error: string | null;
     activated: boolean;
 }
+/**
+ * Cached system data structure (for local-first loading)
+ */
+export interface CachedSystemData {
+    systemKey: string;
+    activated: boolean;
+    config: unknown | null;
+    entities: Entity[];
+    total: number;
+    timestamp: number;
+}
+/**
+ * Local cache interface for local-first loading
+ */
+export interface LocalCacheAdapter {
+    /** Get cached system data (returns null if not cached or expired) */
+    getSystemData: (systemKey: string) => Promise<CachedSystemData | null>;
+    /** Save system data to cache */
+    saveSystemData: (systemKey: string, data: Omit<CachedSystemData, 'systemKey' | 'timestamp'>) => Promise<void>;
+}
 export interface SystemLoaderOptions<T> {
     /** API adapter for making requests */
     api: ApiAdapter;
@@ -20,6 +40,8 @@ export interface SystemLoaderOptions<T> {
     includeEntities?: boolean;
     /** Whether to skip loading on mount (default: false) */
     skipInitialLoad?: boolean;
+    /** Optional local cache adapter for local-first loading */
+    localCache?: LocalCacheAdapter;
 }
 export interface SystemLoaderResult<T> extends SystemLoaderState<T> {
     /** Reload data */

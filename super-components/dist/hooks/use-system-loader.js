@@ -11,7 +11,7 @@ const INITIAL_RETRY_DELAY = 500;
  * @param options - Configuration options including API adapter
  */
 export function useSystemLoader(systemKey, options) {
-    const { api, entityTransform, limit = 100, includeEntities = true, skipInitialLoad = false, } = options;
+    const { api, entityTransform, limit = 100, includeEntities = true, skipInitialLoad = false, localCache, } = options;
     const [state, setState] = useState({
         config: null,
         entities: [],
@@ -25,17 +25,59 @@ export function useSystemLoader(systemKey, options) {
     const isMountedRef = useRef(true);
     // Track current request ID to handle race conditions
     const requestIdRef = useRef(0);
+    // Track if we've shown cached data
+    const hasShownCachedRef = useRef(false);
     // Sleep helper for retry delay
     const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+    // Helper to transform entities
+    const transformEntities = useCallback((entities) => {
+        return entityTransform
+            ? entities.map(entityTransform)
+            : entities;
+    }, [entityTransform]);
     const load = useCallback(async (retryCount = 0) => {
         const currentRequestId = ++requestIdRef.current;
         try {
             setState(prev => ({ ...prev, loading: true, error: null }));
+            // 1. Try local cache first (instant)
+            if (localCache && !hasShownCachedRef.current) {
+                try {
+                    const cacheStartTime = typeof performance !== 'undefined' ? performance.now() : Date.now();
+                    const cached = await localCache.getSystemData(systemKey);
+                    const cacheElapsed = (typeof performance !== 'undefined' ? performance.now() : Date.now()) - cacheStartTime;
+                    if (cached && isMountedRef.current && currentRequestId === requestIdRef.current) {
+                        hasShownCachedRef.current = true;
+                        const transformedEntities = transformEntities(cached.entities);
+                        const cacheAgeMs = Date.now() - cached.timestamp;
+                        const isVeryFresh = cacheAgeMs < 30000; // 30 seconds
+                        console.log(`[Sync] ${systemKey}: Cache hit - activated=${cached.activated}, hasConfig=${!!cached.config}, ${cached.entities.length} entities in ${cacheElapsed.toFixed(1)}ms (age: ${(cacheAgeMs / 1000).toFixed(0)}s, skipApi: ${isVeryFresh})`);
+                        setState({
+                            config: cached.config,
+                            entities: transformedEntities,
+                            total: cached.total,
+                            loading: false, // Stop loading spinner immediately
+                            error: null,
+                            activated: cached.activated,
+                        });
+                        // Skip background API fetch if cache is very fresh (< 30 seconds)
+                        if (isVeryFresh) {
+                            return;
+                        }
+                        // Continue to fetch from API in background for stale data
+                    }
+                }
+                catch (cacheErr) {
+                    console.warn('[Sync] Cache read error:', cacheErr);
+                }
+            }
+            // 2. Fetch from API
+            const apiStartTime = typeof performance !== 'undefined' ? performance.now() : Date.now();
             const params = new URLSearchParams({
                 limit: String(limit),
                 includeEntities: String(includeEntities),
             });
             const result = await api.get(`/api/systems/${systemKey}/load?${params}`);
+            const apiElapsed = (typeof performance !== 'undefined' ? performance.now() : Date.now()) - apiStartTime;
             // Check if this is still the current request
             if (currentRequestId !== requestIdRef.current || !isMountedRef.current) {
                 return;
@@ -44,12 +86,12 @@ export function useSystemLoader(systemKey, options) {
                 throw new Error(result.error.message || `Failed to load ${systemKey}`);
             }
             const data = result.data;
-            // Transform entities if needed
+            // Transform entities
             const transformedEntities = data.entities
-                ? (entityTransform
-                    ? data.entities.map(entityTransform)
-                    : data.entities)
+                ? transformEntities(data.entities)
                 : [];
+            const entityCount = data.entities?.length || 0;
+            console.log(`[Sync] ${systemKey}: API fetch - activated=${data.activated}, hasConfig=${!!data.config}, ${entityCount} entities in ${apiElapsed.toFixed(0)}ms`);
             setState({
                 config: data.config,
                 entities: transformedEntities,
@@ -58,8 +100,31 @@ export function useSystemLoader(systemKey, options) {
                 error: null,
                 activated: data.activated,
             });
+            // 3. Save to local cache
+            if (localCache) {
+                try {
+                    const cacheWriteStart = typeof performance !== 'undefined' ? performance.now() : Date.now();
+                    await localCache.saveSystemData(systemKey, {
+                        activated: data.activated,
+                        config: data.config,
+                        entities: data.entities || [],
+                        total: data.total || 0,
+                    });
+                    const cacheWriteElapsed = (typeof performance !== 'undefined' ? performance.now() : Date.now()) - cacheWriteStart;
+                    console.log(`[Sync] ${systemKey}: Cached ${entityCount} entities in ${cacheWriteElapsed.toFixed(1)}ms`);
+                }
+                catch (cacheErr) {
+                    console.warn('[Sync] Cache write error:', cacheErr);
+                }
+            }
         }
         catch (err) {
+            // If we already showed cached data, don't show error
+            if (hasShownCachedRef.current && state.entities.length > 0) {
+                console.warn('[useSystemLoader] API fetch failed but using cached data:', err);
+                setState(prev => ({ ...prev, loading: false }));
+                return;
+            }
             // Retry on transient errors
             if (retryCount < MAX_RETRIES) {
                 const delay = INITIAL_RETRY_DELAY * Math.pow(2, retryCount);
@@ -80,7 +145,7 @@ export function useSystemLoader(systemKey, options) {
                 error: err instanceof Error ? err.message : 'Failed to load',
             }));
         }
-    }, [systemKey, limit, includeEntities, entityTransform, api]);
+    }, [systemKey, limit, includeEntities, transformEntities, api, localCache, state.entities.length]);
     const activate = useCallback(async () => {
         try {
             setActivating(true);

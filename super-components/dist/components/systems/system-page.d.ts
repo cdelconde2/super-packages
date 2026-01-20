@@ -3,6 +3,7 @@ import type { NavigationAdapter } from '../../types/navigation';
 import type { ApiAdapter } from '../../types/api';
 import type { EntityItem, EntityTransform } from '../../types/entity';
 import type { ViewConfig } from '../../lib/views/types';
+import { type LocalCacheAdapter } from '../../hooks/use-system-loader';
 export interface SystemPageProps<T extends EntityItem = EntityItem> {
     /** System key (e.g., "projects", "crm") */
     systemKey: string;
@@ -14,6 +15,8 @@ export interface SystemPageProps<T extends EntityItem = EntityItem> {
     navigation: NavigationAdapter;
     /** API adapter for requests */
     api: ApiAdapter;
+    /** Optional local cache adapter for local-first loading */
+    localCache?: LocalCacheAdapter;
     /** Transform function to convert raw entity to list item */
     entityTransform?: EntityTransform<T>;
     /** Entity label for singular display */
@@ -68,5 +71,5 @@ export interface SystemPageProps<T extends EntityItem = EntityItem> {
     /** Whether to include entities in initial load */
     includeEntities?: boolean;
 }
-export declare function SystemPage<T extends EntityItem = EntityItem>({ systemKey, schemaKey, basePath, navigation, api, entityTransform, entityLabelSingular, entityLabelPlural, onAdd, onDelete, onAction, enableFolders, folderEntityType, onCreateFolder, onMoveToFolder, customEmptyState, headerContent, footerContent, sidebarContent, viewConfig: viewConfigOverride, renderEntityList, renderContent, initialLimit, includeEntities, }: SystemPageProps<T>): string | number | bigint | boolean | import("react/jsx-runtime").JSX.Element | Iterable<ReactNode> | Promise<string | number | bigint | boolean | import("react").ReactPortal | import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | Iterable<ReactNode> | null | undefined> | null | undefined;
+export declare function SystemPage<T extends EntityItem = EntityItem>({ systemKey, schemaKey, basePath, navigation, api, localCache, entityTransform, entityLabelSingular, entityLabelPlural, onAdd, onDelete, onAction, enableFolders, folderEntityType, onCreateFolder, onMoveToFolder, customEmptyState, headerContent, footerContent, sidebarContent, viewConfig: viewConfigOverride, renderEntityList, renderContent, initialLimit, includeEntities, }: SystemPageProps<T>): string | number | bigint | boolean | import("react/jsx-runtime").JSX.Element | Iterable<ReactNode> | Promise<string | number | bigint | boolean | import("react").ReactPortal | import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | Iterable<ReactNode> | null | undefined> | null | undefined;
 //# sourceMappingURL=system-page.d.ts.map

@@ -3,7 +3,7 @@ import type { NavigationAdapter } from '../../types/navigation'
 import type { ApiAdapter } from '../../types/api'
 import type { Entity, EntityItem, EntityTransform } from '../../types/entity'
 import type { ViewConfig } from '../../lib/views/types'
-import { useSystemLoader } from '../../hooks/use-system-loader'
+import { useSystemLoader, type LocalCacheAdapter } from '../../hooks/use-system-loader'
 import { useSystemPage } from '../../hooks/use-system-page'
 import { LoadingState } from '../ui/loading-state'
 import { ErrorState } from '../ui/error-state'
@@ -25,6 +25,8 @@ export interface SystemPageProps<T extends EntityItem = EntityItem> {
   navigation: NavigationAdapter
   /** API adapter for requests */
   api: ApiAdapter
+  /** Optional local cache adapter for local-first loading */
+  localCache?: LocalCacheAdapter
   
   // Entity handling
   /** Transform function to convert raw entity to list item */
@@ -122,6 +124,7 @@ export function SystemPage<T extends EntityItem = EntityItem>({
   basePath,
   navigation,
   api,
+  localCache,
   entityTransform,
   entityLabelSingular,
   entityLabelPlural,
@@ -161,6 +164,7 @@ export function SystemPage<T extends EntityItem = EntityItem>({
     entityTransform: transform,
     limit: initialLimit,
     includeEntities,
+    localCache,
   })
 
   // Use view config override if provided
