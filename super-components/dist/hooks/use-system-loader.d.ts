@@ -5,7 +5,10 @@ export interface SystemLoaderState<T> {
     config: ViewConfig | null;
     entities: T[];
     total: number;
+    /** True when no data available yet (blocking) */
     loading: boolean;
+    /** True when fetching fresh data with cached data already displayed (non-blocking) */
+    isRefreshing: boolean;
     error: string | null;
     activated: boolean;
 }
@@ -42,6 +45,8 @@ export interface SystemLoaderOptions<T> {
     skipInitialLoad?: boolean;
     /** Optional local cache adapter for local-first loading */
     localCache?: LocalCacheAdapter;
+    /** Whether initial sync is in progress (if true, wait before fetching) */
+    isSyncing?: boolean;
 }
 export interface SystemLoaderResult<T> extends SystemLoaderState<T> {
     /** Reload data */

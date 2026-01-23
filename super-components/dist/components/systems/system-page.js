@@ -23,16 +23,17 @@ function defaultEntityTransform(entity) {
 // ============================================================================
 // SystemPage Component
 // ============================================================================
-export function SystemPage({ systemKey, schemaKey, basePath, navigation, api, localCache, entityTransform, entityLabelSingular, entityLabelPlural, onAdd, onDelete, onAction, enableFolders = false, folderEntityType, onCreateFolder, onMoveToFolder, customEmptyState, headerContent, footerContent, sidebarContent, viewConfig: viewConfigOverride, renderEntityList, renderContent, initialLimit = 100, includeEntities = true, }) {
+export function SystemPage({ systemKey, schemaKey, basePath, navigation, api, localCache, isSyncing = false, entityTransform, entityLabelSingular, entityLabelPlural, onAdd, onDelete, onAction, enableFolders = false, folderEntityType, onCreateFolder, onMoveToFolder, customEmptyState, headerContent, footerContent, sidebarContent, viewConfig: viewConfigOverride, renderEntityList, renderContent, initialLimit = 100, includeEntities = true, }) {
     // Transform with default fallback
     const transform = entityTransform || defaultEntityTransform;
     // System loader hook
-    const { config, entities, total, loading, error, activated, reload, activate, activating, } = useSystemLoader(systemKey, {
+    const { config, entities, total, loading, isRefreshing, error, activated, reload, activate, activating, } = useSystemLoader(systemKey, {
         api,
         entityTransform: transform,
         limit: initialLimit,
         includeEntities,
         localCache,
+        isSyncing,
     });
     // Use view config override if provided
     const effectiveConfig = viewConfigOverride || config;
@@ -97,6 +98,7 @@ export function SystemPage({ systemKey, schemaKey, basePath, navigation, api, lo
         return renderContent({
             entities,
             loading,
+            isRefreshing,
             error,
             config: effectiveConfig,
             onAdd: handleAdd,
@@ -118,6 +120,7 @@ export function SystemPage({ systemKey, schemaKey, basePath, navigation, api, lo
     return (_jsxs("div", { className: "flex flex-col flex-1 overflow-hidden", children: [headerContent, _jsxs("div", { className: "flex flex-1 overflow-hidden", children: [_jsx("div", { className: "flex-1 overflow-auto", children: renderEntityList ? (renderEntityList({
                             entities,
                             loading,
+                            isRefreshing,
                             onAction: handleAction,
                             onNavigate: handleNavigate,
                             viewConfig: effectiveConfig,

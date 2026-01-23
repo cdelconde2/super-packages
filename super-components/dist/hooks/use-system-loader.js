@@ -11,12 +11,13 @@ const INITIAL_RETRY_DELAY = 500;
  * @param options - Configuration options including API adapter
  */
 export function useSystemLoader(systemKey, options) {
-    const { api, entityTransform, limit = 100, includeEntities = true, skipInitialLoad = false, localCache, } = options;
+    const { api, entityTransform, limit = 100, includeEntities = true, skipInitialLoad = false, localCache, isSyncing = false, } = options;
     const [state, setState] = useState({
         config: null,
         entities: [],
         total: 0,
         loading: !skipInitialLoad,
+        isRefreshing: false,
         error: null,
         activated: false,
     });
@@ -38,7 +39,6 @@ export function useSystemLoader(systemKey, options) {
     const load = useCallback(async (retryCount = 0) => {
         const currentRequestId = ++requestIdRef.current;
         try {
-            setState(prev => ({ ...prev, loading: true, error: null }));
             // 1. Try local cache first (instant)
             if (localCache && !hasShownCachedRef.current) {
                 try {
@@ -55,7 +55,8 @@ export function useSystemLoader(systemKey, options) {
                             config: cached.config,
                             entities: transformedEntities,
                             total: cached.total,
-                            loading: false, // Stop loading spinner immediately
+                            loading: false, // Stop blocking loading immediately
+                            isRefreshing: !isVeryFresh, // Show subtle refresh indicator if we'll fetch from API
                             error: null,
                             activated: cached.activated,
                         });
@@ -65,10 +66,24 @@ export function useSystemLoader(systemKey, options) {
                         }
                         // Continue to fetch from API in background for stale data
                     }
+                    else {
+                        // No cache - show blocking loading
+                        setState(prev => ({ ...prev, loading: true, error: null }));
+                    }
                 }
                 catch (cacheErr) {
                     console.warn('[Sync] Cache read error:', cacheErr);
+                    // No cache available - show blocking loading
+                    setState(prev => ({ ...prev, loading: true, error: null }));
                 }
+            }
+            else if (!hasShownCachedRef.current) {
+                // No local cache adapter - show blocking loading
+                setState(prev => ({ ...prev, loading: true, error: null }));
+            }
+            else {
+                // Already have cached data shown, just set refreshing for background fetch
+                setState(prev => ({ ...prev, isRefreshing: true, error: null }));
             }
             // 2. Fetch from API
             const apiStartTime = typeof performance !== 'undefined' ? performance.now() : Date.now();
@@ -97,6 +112,7 @@ export function useSystemLoader(systemKey, options) {
                 entities: transformedEntities,
                 total: data.total || 0,
                 loading: false,
+                isRefreshing: false,
                 error: null,
                 activated: data.activated,
             });
@@ -119,10 +135,10 @@ export function useSystemLoader(systemKey, options) {
             }
         }
         catch (err) {
-            // If we already showed cached data, don't show error
+            // If we already showed cached data, don't show error, just stop refreshing
             if (hasShownCachedRef.current && state.entities.length > 0) {
                 console.warn('[useSystemLoader] API fetch failed but using cached data:', err);
-                setState(prev => ({ ...prev, loading: false }));
+                setState(prev => ({ ...prev, loading: false, isRefreshing: false }));
                 return;
             }
             // Retry on transient errors
@@ -142,6 +158,7 @@ export function useSystemLoader(systemKey, options) {
             setState(prev => ({
                 ...prev,
                 loading: false,
+                isRefreshing: false,
                 error: err instanceof Error ? err.message : 'Failed to load',
             }));
         }
@@ -175,15 +192,23 @@ export function useSystemLoader(systemKey, options) {
         }
     }, [systemKey, load, api]);
     // Initial load
+    // Wait for initial sync to complete before loading (to avoid duplicate API calls)
     useEffect(() => {
         isMountedRef.current = true;
+        // If initial sync is in progress and we don't have cache, wait for it
+        if (isSyncing && !localCache) {
+            console.log(`[useSystemLoader] ${systemKey}: Waiting for initial sync to complete...`);
+            return () => {
+                isMountedRef.current = false;
+            };
+        }
         if (!skipInitialLoad) {
             load();
         }
         return () => {
             isMountedRef.current = false;
         };
-    }, [load, skipInitialLoad]);
+    }, [load, skipInitialLoad, isSyncing, localCache, systemKey]);
     return {
         ...state,
         reload: load,

@@ -12,7 +12,10 @@ export interface SystemLoaderState<T> {
   config: ViewConfig | null
   entities: T[]
   total: number
+  /** True when no data available yet (blocking) */
   loading: boolean
+  /** True when fetching fresh data with cached data already displayed (non-blocking) */
+  isRefreshing: boolean
   error: string | null
   activated: boolean
 }
@@ -52,6 +55,8 @@ export interface SystemLoaderOptions<T> {
   skipInitialLoad?: boolean
   /** Optional local cache adapter for local-first loading */
   localCache?: LocalCacheAdapter
+  /** Whether initial sync is in progress (if true, wait before fetching) */
+  isSyncing?: boolean
 }
 
 export interface SystemLoaderResult<T> extends SystemLoaderState<T> {
@@ -81,6 +86,7 @@ export function useSystemLoader<T = EntityItem>(
     includeEntities = true,
     skipInitialLoad = false,
     localCache,
+    isSyncing = false,
   } = options
 
   const [state, setState] = useState<SystemLoaderState<T>>({
@@ -88,6 +94,7 @@ export function useSystemLoader<T = EntityItem>(
     entities: [],
     total: 0,
     loading: !skipInitialLoad,
+    isRefreshing: false,
     error: null,
     activated: false,
   })
@@ -114,8 +121,6 @@ export function useSystemLoader<T = EntityItem>(
     const currentRequestId = ++requestIdRef.current
 
     try {
-      setState(prev => ({ ...prev, loading: true, error: null }))
-
       // 1. Try local cache first (instant)
       if (localCache && !hasShownCachedRef.current) {
         try {
@@ -133,7 +138,8 @@ export function useSystemLoader<T = EntityItem>(
               config: cached.config as ViewConfig | null,
               entities: transformedEntities,
               total: cached.total,
-              loading: false, // Stop loading spinner immediately
+              loading: false, // Stop blocking loading immediately
+              isRefreshing: !isVeryFresh, // Show subtle refresh indicator if we'll fetch from API
               error: null,
               activated: cached.activated,
             })
@@ -143,10 +149,21 @@ export function useSystemLoader<T = EntityItem>(
               return
             }
             // Continue to fetch from API in background for stale data
+          } else {
+            // No cache - show blocking loading
+            setState(prev => ({ ...prev, loading: true, error: null }))
           }
         } catch (cacheErr) {
           console.warn('[Sync] Cache read error:', cacheErr)
+          // No cache available - show blocking loading
+          setState(prev => ({ ...prev, loading: true, error: null }))
         }
+      } else if (!hasShownCachedRef.current) {
+        // No local cache adapter - show blocking loading
+        setState(prev => ({ ...prev, loading: true, error: null }))
+      } else {
+        // Already have cached data shown, just set refreshing for background fetch
+        setState(prev => ({ ...prev, isRefreshing: true, error: null }))
       }
 
       // 2. Fetch from API
@@ -185,6 +202,7 @@ export function useSystemLoader<T = EntityItem>(
         entities: transformedEntities,
         total: data.total || 0,
         loading: false,
+        isRefreshing: false,
         error: null,
         activated: data.activated,
       })
@@ -206,10 +224,10 @@ export function useSystemLoader<T = EntityItem>(
         }
       }
     } catch (err) {
-      // If we already showed cached data, don't show error
+      // If we already showed cached data, don't show error, just stop refreshing
       if (hasShownCachedRef.current && state.entities.length > 0) {
         console.warn('[useSystemLoader] API fetch failed but using cached data:', err)
-        setState(prev => ({ ...prev, loading: false }))
+        setState(prev => ({ ...prev, loading: false, isRefreshing: false }))
         return
       }
 
@@ -233,6 +251,7 @@ export function useSystemLoader<T = EntityItem>(
       setState(prev => ({
         ...prev,
         loading: false,
+        isRefreshing: false,
         error: err instanceof Error ? err.message : 'Failed to load',
       }))
     }
@@ -272,8 +291,17 @@ export function useSystemLoader<T = EntityItem>(
   }, [systemKey, load, api])
 
   // Initial load
+  // Wait for initial sync to complete before loading (to avoid duplicate API calls)
   useEffect(() => {
     isMountedRef.current = true
+
+    // If initial sync is in progress and we don't have cache, wait for it
+    if (isSyncing && !localCache) {
+      console.log(`[useSystemLoader] ${systemKey}: Waiting for initial sync to complete...`)
+      return () => {
+        isMountedRef.current = false
+      }
+    }
 
     if (!skipInitialLoad) {
       load()
@@ -282,7 +310,7 @@ export function useSystemLoader<T = EntityItem>(
     return () => {
       isMountedRef.current = false
     }
-  }, [load, skipInitialLoad])
+  }, [load, skipInitialLoad, isSyncing, localCache, systemKey])
 
   return {
     ...state,

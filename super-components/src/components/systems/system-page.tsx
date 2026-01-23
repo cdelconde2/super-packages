@@ -27,6 +27,8 @@ export interface SystemPageProps<T extends EntityItem = EntityItem> {
   api: ApiAdapter
   /** Optional local cache adapter for local-first loading */
   localCache?: LocalCacheAdapter
+  /** Whether initial sync is in progress (waits before loading to avoid duplicate fetches) */
+  isSyncing?: boolean
   
   // Entity handling
   /** Transform function to convert raw entity to list item */
@@ -73,6 +75,8 @@ export interface SystemPageProps<T extends EntityItem = EntityItem> {
   renderEntityList?: (props: {
     entities: T[]
     loading: boolean
+    /** True when fetching fresh data with cached data displayed (non-blocking) */
+    isRefreshing: boolean
     onAction: (action: string, item: T) => void
     onNavigate: (item: T) => void
     viewConfig: ViewConfig | null
@@ -82,6 +86,8 @@ export interface SystemPageProps<T extends EntityItem = EntityItem> {
   renderContent?: (props: {
     entities: T[]
     loading: boolean
+    /** True when fetching fresh data with cached data displayed (non-blocking) */
+    isRefreshing: boolean
     error: string | null
     config: ViewConfig | null
     onAdd: () => void
@@ -125,6 +131,7 @@ export function SystemPage<T extends EntityItem = EntityItem>({
   navigation,
   api,
   localCache,
+  isSyncing = false,
   entityTransform,
   entityLabelSingular,
   entityLabelPlural,
@@ -154,6 +161,7 @@ export function SystemPage<T extends EntityItem = EntityItem>({
     entities,
     total,
     loading,
+    isRefreshing,
     error,
     activated,
     reload,
@@ -165,6 +173,7 @@ export function SystemPage<T extends EntityItem = EntityItem>({
     limit: initialLimit,
     includeEntities,
     localCache,
+    isSyncing,
   })
 
   // Use view config override if provided
@@ -247,6 +256,7 @@ export function SystemPage<T extends EntityItem = EntityItem>({
     return renderContent({
       entities,
       loading,
+      isRefreshing,
       error,
       config: effectiveConfig,
       onAdd: handleAdd,
@@ -288,6 +298,7 @@ export function SystemPage<T extends EntityItem = EntityItem>({
             renderEntityList({
               entities,
               loading,
+              isRefreshing,
               onAction: handleAction,
               onNavigate: handleNavigate,
               viewConfig: effectiveConfig,

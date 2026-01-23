@@ -17,6 +17,8 @@ export interface SystemPageProps<T extends EntityItem = EntityItem> {
     api: ApiAdapter;
     /** Optional local cache adapter for local-first loading */
     localCache?: LocalCacheAdapter;
+    /** Whether initial sync is in progress (waits before loading to avoid duplicate fetches) */
+    isSyncing?: boolean;
     /** Transform function to convert raw entity to list item */
     entityTransform?: EntityTransform<T>;
     /** Entity label for singular display */
@@ -51,6 +53,8 @@ export interface SystemPageProps<T extends EntityItem = EntityItem> {
     renderEntityList?: (props: {
         entities: T[];
         loading: boolean;
+        /** True when fetching fresh data with cached data displayed (non-blocking) */
+        isRefreshing: boolean;
         onAction: (action: string, item: T) => void;
         onNavigate: (item: T) => void;
         viewConfig: ViewConfig | null;
@@ -59,6 +63,8 @@ export interface SystemPageProps<T extends EntityItem = EntityItem> {
     renderContent?: (props: {
         entities: T[];
         loading: boolean;
+        /** True when fetching fresh data with cached data displayed (non-blocking) */
+        isRefreshing: boolean;
         error: string | null;
         config: ViewConfig | null;
         onAdd: () => void;
@@ -71,5 +77,5 @@ export interface SystemPageProps<T extends EntityItem = EntityItem> {
     /** Whether to include entities in initial load */
     includeEntities?: boolean;
 }
-export declare function SystemPage<T extends EntityItem = EntityItem>({ systemKey, schemaKey, basePath, navigation, api, localCache, entityTransform, entityLabelSingular, entityLabelPlural, onAdd, onDelete, onAction, enableFolders, folderEntityType, onCreateFolder, onMoveToFolder, customEmptyState, headerContent, footerContent, sidebarContent, viewConfig: viewConfigOverride, renderEntityList, renderContent, initialLimit, includeEntities, }: SystemPageProps<T>): string | number | bigint | boolean | import("react/jsx-runtime").JSX.Element | Iterable<ReactNode> | Promise<string | number | bigint | boolean | import("react").ReactPortal | import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | Iterable<ReactNode> | null | undefined> | null | undefined;
+export declare function SystemPage<T extends EntityItem = EntityItem>({ systemKey, schemaKey, basePath, navigation, api, localCache, isSyncing, entityTransform, entityLabelSingular, entityLabelPlural, onAdd, onDelete, onAction, enableFolders, folderEntityType, onCreateFolder, onMoveToFolder, customEmptyState, headerContent, footerContent, sidebarContent, viewConfig: viewConfigOverride, renderEntityList, renderContent, initialLimit, includeEntities, }: SystemPageProps<T>): string | number | bigint | boolean | import("react/jsx-runtime").JSX.Element | Iterable<ReactNode> | Promise<string | number | bigint | boolean | import("react").ReactPortal | import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | Iterable<ReactNode> | null | undefined> | null | undefined;
 //# sourceMappingURL=system-page.d.ts.map
