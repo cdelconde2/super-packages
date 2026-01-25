@@ -18,7 +18,7 @@ export const SYNC_SCOPES: Record<string, SyncScope> = {
    */
   standard: {
     name: 'standard',
-    recentCount: 1000,        // Phase 1: 1000 most recent entities
+    recentCount: 10000,       // Phase 1: 10000 most recent entities
     minPerSchema: 100,        // Phase 2: minimum 100 per schema
     recencyDays: 90,
     enableBackgroundSync: true,

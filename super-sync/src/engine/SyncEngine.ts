@@ -3,7 +3,7 @@
  */
 
 import type { Entity, CreateEntityInput, UpdateEntityInput } from '../types/entity'
-import type { Conflict, SyncResult, SyncStatus } from '../types/sync'
+import type { Conflict, SyncResult, SyncStatus, SyncScope } from '../types/sync'
 import type { StorageAdapter, Platform, QueryOptions } from '../types/adapter'
 import { createStorageAdapter } from '../storage/StorageAdapter'
 import { LocalDatabase } from '../storage/LocalDatabase'
@@ -46,6 +46,8 @@ export interface SyncEngineConfig {
   encryptionKey?: string
   /** Sync scope for initial sync */
   syncScope?: keyof typeof SYNC_SCOPES
+  /** Override specific scope values (e.g., custom recentCount) */
+  syncScopeOverride?: Partial<SyncScope>
   /** Callback when sync status changes */
   onSyncStatusChange?: (status: SyncStatus) => void
   /** Callback when sync stats change */
@@ -448,11 +450,16 @@ export class SyncEngine {
    */
   async initialSync(scope?: string): Promise<SyncResult> {
     const scopeName = (scope || this.config.syncScope || 'standard') as keyof typeof SYNC_SCOPES
-    const scopeConfig = SYNC_SCOPES[scopeName]
+    const baseScope = SYNC_SCOPES[scopeName]
     
-    if (!scopeConfig) {
+    if (!baseScope) {
       throw new Error(`Unknown sync scope: ${scopeName}`)
     }
+    
+    // Merge with any custom overrides (e.g., user-defined recentCount)
+    const scopeConfig: SyncScope = this.config.syncScopeOverride 
+      ? { ...baseScope, ...this.config.syncScopeOverride }
+      : baseScope
     
     this.setStatus('syncing')
     const allConflicts: Conflict[] = []
