@@ -96,6 +96,7 @@ import {
   Wallet,
   Coins,
   TrendingDown,
+  Rss,
   type LucideIcon,
 } from "lucide-react"
 import type { IconName } from "./types"
@@ -199,6 +200,7 @@ const iconMap: Record<IconName, LucideIcon> = {
   Wallet,
   Coins,
   TrendingDown,
+  Rss,
 }
 
 /**

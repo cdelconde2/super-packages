@@ -1,5 +1,5 @@
 import { jsx as _jsx } from "react/jsx-runtime";
-import { Users, User, UserPlus, Mail, Phone, Building2, DollarSign, Calendar, Activity, FileText, CheckCircle2, Clock, AlertCircle, Video, Plus, Tag, FolderIcon, FolderOpen, FolderPlus, Send, Trash2, Settings, MoreVertical, ArrowLeft, Save, X, Check, FolderKanban, HelpCircle, Inbox, MessageSquare, Paperclip, ChevronRight, ChevronLeft, Flag, Circle, Palmtree, Target, Milestone, Plug, Globe, Key, Shield, Play, Zap, Lock, Package, Download, Upload, RefreshCw, Edit, Sparkles, Palette, Type, Image, Mic, Layers, GitBranch, Archive, TrendingUp, BarChart3, Copy, Filter, Bug, AlertTriangle, Bot, BookOpen, Wrench, Cpu, Box, Link, Search, Database, StickyNote, Workflow, Share2, Radio, Hash, Star, Power, ArrowLeftRight, ArrowUpDown, ClipboardList, Moon, Sun, CopyPlus, ExternalLink, Eye, Receipt, ArrowUpRight, ArrowDownLeft, HandCoins, Landmark, CreditCard, Wallet, Coins, TrendingDown, } from "lucide-react";
+import { Users, User, UserPlus, Mail, Phone, Building2, DollarSign, Calendar, Activity, FileText, CheckCircle2, Clock, AlertCircle, Video, Plus, Tag, FolderIcon, FolderOpen, FolderPlus, Send, Trash2, Settings, MoreVertical, ArrowLeft, Save, X, Check, FolderKanban, HelpCircle, Inbox, MessageSquare, Paperclip, ChevronRight, ChevronLeft, Flag, Circle, Palmtree, Target, Milestone, Plug, Globe, Key, Shield, Play, Zap, Lock, Package, Download, Upload, RefreshCw, Edit, Sparkles, Palette, Type, Image, Mic, Layers, GitBranch, Archive, TrendingUp, BarChart3, Copy, Filter, Bug, AlertTriangle, Bot, BookOpen, Wrench, Cpu, Box, Link, Search, Database, StickyNote, Workflow, Share2, Radio, Hash, Star, Power, ArrowLeftRight, ArrowUpDown, ClipboardList, Moon, Sun, CopyPlus, ExternalLink, Eye, Receipt, ArrowUpRight, ArrowDownLeft, HandCoins, Landmark, CreditCard, Wallet, Coins, TrendingDown, Rss, } from "lucide-react";
 // Map of icon names to components
 const iconMap = {
     Users,
@@ -99,6 +99,7 @@ const iconMap = {
     Wallet,
     Coins,
     TrendingDown,
+    Rss,
 };
 /**
  * Get an icon component by name

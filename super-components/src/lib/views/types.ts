@@ -101,6 +101,7 @@ export type IconName =
   | "Wallet"
   | "Coins"
   | "TrendingDown"
+  | "Rss"
 
 export type ColorName = "emerald" | "blue" | "slate" | "red" | "violet" | "amber" | "rose" | "sky" | "teal" | "orange" | "pink" | "purple"
 

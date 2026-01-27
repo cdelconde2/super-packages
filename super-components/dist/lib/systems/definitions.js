@@ -555,6 +555,20 @@ export const systemDefinitions = {
         ],
         capabilities: ["Multi-step forms", "Branching logic", "Field validation", "CRM mapping", "API access", "Response analytics"],
     },
+    blogs: {
+        key: "blogs",
+        title: "Blogs",
+        description: "Create and publish blog posts with a rich editor. Manage multiple blogs with custom domains and SEO optimization.",
+        icon: Rss,
+        color: "violet",
+        features: [
+            { title: "Rich Editor", description: "Write posts with a powerful TipTap-based editor" },
+            { title: "Categories & Tags", description: "Organize posts with categories and tags for navigation" },
+            { title: "Custom Domains", description: "Host blogs on your own domain or subdomain" },
+            { title: "SEO Optimization", description: "Built-in SEO fields and meta tag management" },
+        ],
+        capabilities: ["Rich text editor", "Categories", "Tags", "Custom domains", "SEO", "Post scheduling"],
+    },
     finance: {
         key: "finance",
         title: "Finance",

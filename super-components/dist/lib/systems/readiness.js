@@ -318,6 +318,18 @@ export const systemReadiness = [
         section: "Digital Presence",
         features: ["Multi-step forms", "Branching logic", "CRM mapping", "Embeddable widget"]
     },
+    {
+        key: "blogs",
+        name: "Blogs",
+        description: "Create and publish blog posts with a rich editor",
+        icon: Rss,
+        color: "text-violet-500",
+        bgColor: "bg-violet-500/10",
+        readiness: "ready",
+        href: "/blogs",
+        section: "Digital Presence",
+        features: ["Rich editor", "Categories & tags", "Custom domains", "SEO optimization"]
+    },
     // Ecommerce section - Coming Soon
     {
         key: "store",
