@@ -1,0 +1,16 @@
+"use client";
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { cn } from "../utils/cn";
+import Image from "next/image";
+import { Calendar, ArrowLeft } from "lucide-react";
+import Link from "next/link";
+export function BlogPostContent({ post, config, basePath = "/blog", showBackLink = true, className }) {
+    const publishedDate = new Date(post.publishedAt);
+    const formattedDate = publishedDate.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+    });
+    return (_jsxs("article", { className: cn("max-w-3xl mx-auto px-4 sm:px-6 py-12", className), children: [showBackLink && (_jsxs(Link, { href: basePath, className: "inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-900 mb-8 transition-colors", children: [_jsx(ArrowLeft, { className: "w-4 h-4" }), "Back to all posts"] })), _jsxs("header", { className: "mb-8", children: [post.categories.length > 0 && (_jsx("div", { className: "flex flex-wrap gap-2 mb-4", children: post.categories.map((category) => (_jsx("span", { className: "inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-violet-100 text-violet-700", children: category }, category))) })), _jsx("h1", { className: "text-3xl sm:text-4xl font-bold text-slate-900 mb-4", children: post.title }), post.excerpt && (_jsx("p", { className: "text-xl text-slate-600 mb-6", children: post.excerpt })), _jsxs("div", { className: "flex flex-wrap items-center gap-4 text-sm text-slate-500 pb-6 border-b border-slate-200", children: [post.author && (_jsxs("div", { className: "flex items-center gap-2", children: [post.author.avatar ? (_jsx("div", { className: "relative w-8 h-8 rounded-full overflow-hidden", children: _jsx(Image, { src: post.author.avatar, alt: post.author.name, fill: true, className: "object-cover" }) })) : (_jsx("div", { className: "w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-medium", style: { backgroundColor: config.primaryColor || '#6366f1' }, children: post.author.name.charAt(0).toUpperCase() })), _jsx("span", { className: "font-medium text-slate-700", children: post.author.name })] })), _jsxs("div", { className: "flex items-center gap-1.5", children: [_jsx(Calendar, { className: "w-4 h-4" }), _jsx("time", { dateTime: post.publishedAt, children: formattedDate })] })] })] }), post.featuredImage && (_jsx("div", { className: "relative aspect-[16/9] rounded-xl overflow-hidden mb-8", children: _jsx(Image, { src: post.featuredImage, alt: post.title, fill: true, className: "object-cover", priority: true }) })), _jsx("div", { className: "prose prose-slate max-w-none blog-content", dangerouslySetInnerHTML: { __html: post.content } }), post.tags.length > 0 && (_jsxs("div", { className: "mt-12 pt-6 border-t border-slate-200", children: [_jsx("h4", { className: "text-sm font-medium text-slate-500 mb-3", children: "Tags" }), _jsx("div", { className: "flex flex-wrap gap-2", children: post.tags.map((tag) => (_jsxs("span", { className: "inline-flex items-center px-3 py-1 rounded-full text-sm bg-slate-100 text-slate-600", children: ["#", tag] }, tag))) })] }))] }));
+}
+//# sourceMappingURL=blog-post-content.js.map
