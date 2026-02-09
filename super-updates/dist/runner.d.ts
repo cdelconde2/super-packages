@@ -13,8 +13,9 @@ export declare class UpdateRunner {
     checkAndRecordStatus(orgId: string, schemaName: string, updateId: string): Promise<CheckStatusResult>;
     /**
      * Apply an update to a tenant schema
+     * @param force - If true, re-applies the update even if already applied
      */
-    applyUpdate(orgId: string, schemaName: string, updateId: string, userId: string, source: 'admin' | 'web'): Promise<void>;
+    applyUpdate(orgId: string, schemaName: string, updateId: string, userId: string, source: 'admin' | 'web', force?: boolean): Promise<void>;
     /**
      * Apply an update to multiple organizations
      */

@@ -66,17 +66,40 @@ export class UpdateRunner {
 
   /**
    * Apply an update to a tenant schema
+   * @param force - If true, re-applies the update even if already applied
    */
   async applyUpdate(
     orgId: string,
     schemaName: string,
     updateId: string,
     userId: string,
-    source: 'admin' | 'web'
+    source: 'admin' | 'web',
+    force: boolean = false
   ): Promise<void> {
     const update = getUpdateById(updateId)
     if (!update) {
       throw new Error(`Update ${updateId} not found`)
+    }
+
+    // Check if already applied (unless force is true)
+    if (!force) {
+      const isApplied = await update.checkApplied(schemaName, this.db)
+      if (isApplied) {
+        // Just record/update the tracking record
+        await this.supabase.from('organization_updates').upsert(
+          {
+            organization_id: orgId,
+            update_id: updateId,
+            status: 'applied',
+            applied_at: new Date().toISOString(),
+            applied_by: userId,
+            applied_from: source,
+            error_message: null,
+          },
+          { onConflict: 'organization_id,update_id' }
+        )
+        return // Already applied, skip
+      }
     }
 
     try {

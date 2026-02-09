@@ -5,7 +5,7 @@
  * 1. Projects view config - adds new sort options (status, progress, dueDate)
  * 2. Tasks view config - creates the new All Tasks list view
  */
-// Projects view config with updated sort options
+// Projects view config with updated sort options (includes all sections: list, form, kanban)
 const projectsViewConfig = {
     key: "projects",
     title: "Projects",
@@ -91,6 +91,96 @@ const projectsViewConfig = {
             { field: "count", label: "projects", icon: "FolderKanban" },
             { field: "active", label: "active", icon: "Activity", color: "emerald" }
         ]
+    },
+    form: {
+        title: "New Project",
+        sidebarWidth: 338,
+        sections: [
+            {
+                id: "basic",
+                label: "Basic Info",
+                description: "Project name and description",
+                icon: "FolderKanban",
+                fields: [
+                    { id: "name", label: "Project Name", type: "text", placeholder: "Website Redesign", required: true },
+                    { id: "description", label: "Description", type: "textarea", placeholder: "Brief description of the project goals and scope...", rows: 4 }
+                ]
+            },
+            {
+                id: "timeline",
+                label: "Timeline",
+                description: "Dates and status",
+                icon: "Calendar",
+                fields: [
+                    {
+                        id: "status",
+                        label: "Status",
+                        type: "button-select",
+                        options: [
+                            { value: "active", label: "Active", color: "emerald" },
+                            { value: "on_hold", label: "On Hold", color: "amber" },
+                            { value: "completed", label: "Completed", color: "blue" }
+                        ]
+                    },
+                    { id: "dueDate", label: "Due Date", type: "text", placeholder: "2024-04-15", icon: "Calendar" },
+                    { id: "startDate", label: "Start Date", type: "text", placeholder: "2024-01-15", icon: "Calendar" }
+                ]
+            },
+            {
+                id: "details",
+                label: "Details",
+                description: "Additional project details",
+                icon: "FileText",
+                fields: [
+                    {
+                        id: "priority",
+                        label: "Priority",
+                        type: "button-select",
+                        options: [
+                            { value: "low", label: "Low", color: "slate" },
+                            { value: "medium", label: "Medium", color: "blue" },
+                            { value: "high", label: "High", color: "amber" },
+                            { value: "urgent", label: "Urgent", color: "red" }
+                        ]
+                    },
+                    { id: "budget", label: "Budget", type: "currency", placeholder: "50000", icon: "DollarSign" },
+                    { id: "tags", label: "Tags", type: "text", placeholder: "Web, Design, Priority (comma separated)", icon: "Tag" }
+                ]
+            }
+        ]
+    },
+    kanban: {
+        columns: [
+            { id: "backlog", label: "Backlog", color: "slate" },
+            { id: "in_progress", label: "In Progress", color: "blue" },
+            { id: "review", label: "Review", color: "violet" },
+            { id: "done", label: "Done", color: "emerald" }
+        ],
+        cardFields: {
+            title: "title",
+            subtitle: "description",
+            avatar: {
+                field: "assignee.avatar",
+                fallbackField: "assignee.name"
+            },
+            priority: {
+                field: "priority",
+                variants: {
+                    urgent: { color: "red", label: "Urgent", icon: "AlertCircle" },
+                    high: { color: "amber", label: "High", icon: "Flag" },
+                    medium: { color: "blue", label: "Medium" },
+                    low: { color: "slate", label: "Low" }
+                }
+            },
+            dueDate: "dueDate",
+            tags: "tags"
+        },
+        statusField: "status",
+        emptyState: {
+            title: "No tasks yet",
+            subtitle: "Create your first task to get started",
+            icon: "FolderKanban"
+        }
     }
 };
 // Tasks list view config (new)
@@ -208,8 +298,8 @@ const tasksViewConfig = {
 export const projectUpdatesAndTasksUpdate = {
     id: 'project-updates-and-tasks',
     name: 'Projects & Tasks View Updates',
-    description: 'Updates the projects view config with new sort options (status, progress, due date) and adds the new All Tasks list view configuration.',
-    version: '1.0.0',
+    description: 'Updates the projects view config with new sort options (status, progress, due date) and adds the new All Tasks list view configuration. Includes full form and kanban configurations.',
+    version: '1.1.0',
     category: 'data',
     checkApplied: async (schemaName, db) => {
         // Check if projects view config has the new sort options
