@@ -48,6 +48,7 @@ export type IconName =
   | "Key"
   | "Shield"
   | "Play"
+  | "PlayCircle"
   | "Zap"
   | "Lock"
   | "Package"
@@ -112,6 +113,7 @@ export type ColorName = "emerald" | "blue" | "slate" | "red" | "violet" | "amber
 // Column Types
 export type ColumnType =
   | "text"
+  | "link"
   | "avatar-name"
   | "stacked-text"
   | "status-badge"
@@ -152,13 +154,20 @@ export interface CurrencyColumnConfig {
   icon?: IconName
 }
 
+export interface LinkColumnConfig {
+  /** Field containing the ID for the link (e.g., "projectId") */
+  idField: string
+  /** URL pattern with {id} placeholder (e.g., "/projects/{id}") */
+  href: string
+}
+
 export type ColumnConfig = {
   id: string
   label: string
   type: ColumnType
   field?: string
   width?: string
-  config?: AvatarNameColumnConfig | StackedTextColumnConfig | StatusBadgeColumnConfig | CurrencyColumnConfig
+  config?: AvatarNameColumnConfig | StackedTextColumnConfig | StatusBadgeColumnConfig | CurrencyColumnConfig | LinkColumnConfig
 }
 
 // Actions

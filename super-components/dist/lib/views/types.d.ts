@@ -1,6 +1,6 @@
-export type IconName = "Users" | "User" | "UserPlus" | "Mail" | "Phone" | "Building2" | "DollarSign" | "Calendar" | "Activity" | "FileText" | "CheckCircle2" | "Clock" | "AlertCircle" | "Video" | "Plus" | "Tag" | "FolderIcon" | "FolderOpen" | "FolderPlus" | "Send" | "Trash2" | "Settings" | "MoreVertical" | "ArrowLeft" | "Save" | "X" | "Check" | "FolderKanban" | "HelpCircle" | "Inbox" | "MessageSquare" | "Paperclip" | "ChevronRight" | "ChevronLeft" | "Flag" | "Circle" | "Palmtree" | "Target" | "Milestone" | "Plug" | "Globe" | "Key" | "Shield" | "Play" | "Zap" | "Lock" | "Package" | "Download" | "Upload" | "RefreshCw" | "Edit" | "Sparkles" | "Palette" | "Type" | "Image" | "Mic" | "Layers" | "GitBranch" | "Archive" | "TrendingUp" | "BarChart3" | "Copy" | "Filter" | "Bug" | "AlertTriangle" | "Bot" | "BookOpen" | "Wrench" | "Cpu" | "Box" | "Link" | "Search" | "Database" | "StickyNote" | "Workflow" | "Share2" | "Radio" | "Hash" | "Star" | "Power" | "ArrowLeftRight" | "ArrowUpDown" | "ClipboardList" | "Moon" | "Sun" | "CopyPlus" | "ExternalLink" | "Eye" | "Receipt" | "ArrowUpRight" | "ArrowDownLeft" | "HandCoins" | "Landmark" | "CreditCard" | "Wallet" | "Coins" | "TrendingDown" | "Rss";
+export type IconName = "Users" | "User" | "UserPlus" | "Mail" | "Phone" | "Building2" | "DollarSign" | "Calendar" | "Activity" | "FileText" | "CheckCircle2" | "Clock" | "AlertCircle" | "Video" | "Plus" | "Tag" | "FolderIcon" | "FolderOpen" | "FolderPlus" | "Send" | "Trash2" | "Settings" | "MoreVertical" | "ArrowLeft" | "Save" | "X" | "Check" | "FolderKanban" | "HelpCircle" | "Inbox" | "MessageSquare" | "Paperclip" | "ChevronRight" | "ChevronLeft" | "Flag" | "Circle" | "Palmtree" | "Target" | "Milestone" | "Plug" | "Globe" | "Key" | "Shield" | "Play" | "PlayCircle" | "Zap" | "Lock" | "Package" | "Download" | "Upload" | "RefreshCw" | "Edit" | "Sparkles" | "Palette" | "Type" | "Image" | "Mic" | "Layers" | "GitBranch" | "Archive" | "TrendingUp" | "BarChart3" | "Copy" | "Filter" | "Bug" | "AlertTriangle" | "Bot" | "BookOpen" | "Wrench" | "Cpu" | "Box" | "Link" | "Search" | "Database" | "StickyNote" | "Workflow" | "Share2" | "Radio" | "Hash" | "Star" | "Power" | "ArrowLeftRight" | "ArrowUpDown" | "ClipboardList" | "Moon" | "Sun" | "CopyPlus" | "ExternalLink" | "Eye" | "Receipt" | "ArrowUpRight" | "ArrowDownLeft" | "HandCoins" | "Landmark" | "CreditCard" | "Wallet" | "Coins" | "TrendingDown" | "Rss";
 export type ColorName = "emerald" | "blue" | "slate" | "red" | "violet" | "amber" | "rose" | "sky" | "teal" | "orange" | "pink" | "purple";
-export type ColumnType = "text" | "avatar-name" | "stacked-text" | "status-badge" | "currency" | "date" | "actions";
+export type ColumnType = "text" | "link" | "avatar-name" | "stacked-text" | "status-badge" | "currency" | "date" | "actions";
 export interface AvatarNameColumnConfig {
     avatarField: string;
     avatarColor?: ColorName;
@@ -28,13 +28,19 @@ export interface StatusBadgeColumnConfig {
 export interface CurrencyColumnConfig {
     icon?: IconName;
 }
+export interface LinkColumnConfig {
+    /** Field containing the ID for the link (e.g., "projectId") */
+    idField: string;
+    /** URL pattern with {id} placeholder (e.g., "/projects/{id}") */
+    href: string;
+}
 export type ColumnConfig = {
     id: string;
     label: string;
     type: ColumnType;
     field?: string;
     width?: string;
-    config?: AvatarNameColumnConfig | StackedTextColumnConfig | StatusBadgeColumnConfig | CurrencyColumnConfig;
+    config?: AvatarNameColumnConfig | StackedTextColumnConfig | StatusBadgeColumnConfig | CurrencyColumnConfig | LinkColumnConfig;
 };
 export interface ActionConfig {
     label: string;
