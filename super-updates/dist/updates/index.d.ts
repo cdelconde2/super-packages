@@ -14,4 +14,5 @@ export declare function getUpdateById(id: string): UpdateDefinition | undefined;
 export { entitySchemaVersionUpdate } from './entity-schema-version';
 export { memberPermissionsTableUpdate } from './member-permissions-table';
 export { syncCrdtColumnsUpdate } from './sync-crdt-columns';
+export { projectUpdatesAndTasksUpdate } from './project-updates-and-tasks';
 //# sourceMappingURL=index.d.ts.map

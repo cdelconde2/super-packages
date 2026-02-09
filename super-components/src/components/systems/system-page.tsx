@@ -43,6 +43,8 @@ export interface SystemPageProps<T extends EntityItem = EntityItem> {
   onAdd?: () => void
   /** Handler for deleting entity */
   onDelete?: (item: T) => Promise<void>
+  /** Handler for archiving entity */
+  onArchive?: (item: T) => Promise<void>
   /** Handler for custom actions */
   onAction?: (action: string, item: T) => Promise<void>
   
@@ -137,6 +139,7 @@ export function SystemPage<T extends EntityItem = EntityItem>({
   entityLabelPlural,
   onAdd,
   onDelete,
+  onArchive,
   onAction,
   enableFolders = false,
   folderEntityType,
@@ -213,12 +216,18 @@ export function SystemPage<T extends EntityItem = EntityItem>({
           await reload()
         }
         break
+      case 'archive':
+        if (onArchive) {
+          await onArchive(item)
+          await reload()
+        }
+        break
       default:
         if (onAction) {
           await onAction(action, item)
         }
     }
-  }, [handleNavigate, navigation, basePath, onDelete, onAction, reload])
+  }, [handleNavigate, navigation, basePath, onDelete, onArchive, onAction, reload])
 
   // ============================================================================
   // Render states

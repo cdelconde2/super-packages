@@ -4,6 +4,7 @@
 import { entitySchemaVersionUpdate } from './entity-schema-version';
 import { memberPermissionsTableUpdate } from './member-permissions-table';
 import { syncCrdtColumnsUpdate } from './sync-crdt-columns';
+import { projectUpdatesAndTasksUpdate } from './project-updates-and-tasks';
 /**
  * All available updates in the system
  * Add new updates here to make them available
@@ -12,6 +13,7 @@ export const ALL_UPDATES = [
     entitySchemaVersionUpdate,
     memberPermissionsTableUpdate,
     syncCrdtColumnsUpdate,
+    projectUpdatesAndTasksUpdate,
 ];
 /**
  * Get an update definition by ID
@@ -23,4 +25,5 @@ export function getUpdateById(id) {
 export { entitySchemaVersionUpdate } from './entity-schema-version';
 export { memberPermissionsTableUpdate } from './member-permissions-table';
 export { syncCrdtColumnsUpdate } from './sync-crdt-columns';
+export { projectUpdatesAndTasksUpdate } from './project-updates-and-tasks';
 //# sourceMappingURL=index.js.map

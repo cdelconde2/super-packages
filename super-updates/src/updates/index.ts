@@ -6,6 +6,7 @@ import type { UpdateDefinition } from '../types'
 import { entitySchemaVersionUpdate } from './entity-schema-version'
 import { memberPermissionsTableUpdate } from './member-permissions-table'
 import { syncCrdtColumnsUpdate } from './sync-crdt-columns'
+import { projectUpdatesAndTasksUpdate } from './project-updates-and-tasks'
 
 /**
  * All available updates in the system
@@ -15,6 +16,7 @@ export const ALL_UPDATES: UpdateDefinition[] = [
   entitySchemaVersionUpdate,
   memberPermissionsTableUpdate,
   syncCrdtColumnsUpdate,
+  projectUpdatesAndTasksUpdate,
 ]
 
 /**
@@ -28,3 +30,4 @@ export function getUpdateById(id: string): UpdateDefinition | undefined {
 export { entitySchemaVersionUpdate } from './entity-schema-version'
 export { memberPermissionsTableUpdate } from './member-permissions-table'
 export { syncCrdtColumnsUpdate } from './sync-crdt-columns'
+export { projectUpdatesAndTasksUpdate } from './project-updates-and-tasks'

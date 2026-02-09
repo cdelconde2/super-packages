@@ -23,7 +23,7 @@ function defaultEntityTransform(entity) {
 // ============================================================================
 // SystemPage Component
 // ============================================================================
-export function SystemPage({ systemKey, schemaKey, basePath, navigation, api, localCache, isSyncing = false, entityTransform, entityLabelSingular, entityLabelPlural, onAdd, onDelete, onAction, enableFolders = false, folderEntityType, onCreateFolder, onMoveToFolder, customEmptyState, headerContent, footerContent, sidebarContent, viewConfig: viewConfigOverride, renderEntityList, renderContent, initialLimit = 100, includeEntities = true, }) {
+export function SystemPage({ systemKey, schemaKey, basePath, navigation, api, localCache, isSyncing = false, entityTransform, entityLabelSingular, entityLabelPlural, onAdd, onDelete, onArchive, onAction, enableFolders = false, folderEntityType, onCreateFolder, onMoveToFolder, customEmptyState, headerContent, footerContent, sidebarContent, viewConfig: viewConfigOverride, renderEntityList, renderContent, initialLimit = 100, includeEntities = true, }) {
     // Transform with default fallback
     const transform = entityTransform || defaultEntityTransform;
     // System loader hook
@@ -69,12 +69,18 @@ export function SystemPage({ systemKey, schemaKey, basePath, navigation, api, lo
                     await reload();
                 }
                 break;
+            case 'archive':
+                if (onArchive) {
+                    await onArchive(item);
+                    await reload();
+                }
+                break;
             default:
                 if (onAction) {
                     await onAction(action, item);
                 }
         }
-    }, [handleNavigate, navigation, basePath, onDelete, onAction, reload]);
+    }, [handleNavigate, navigation, basePath, onDelete, onArchive, onAction, reload]);
     // ============================================================================
     // Render states
     // ============================================================================
