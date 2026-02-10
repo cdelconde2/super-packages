@@ -7,6 +7,7 @@ import { entitySchemaVersionUpdate } from './entity-schema-version'
 import { memberPermissionsTableUpdate } from './member-permissions-table'
 import { syncCrdtColumnsUpdate } from './sync-crdt-columns'
 import { projectUpdatesAndTasksUpdate } from './project-updates-and-tasks'
+import { migrateSystemConfigsUpdate } from './migrate-system-configs'
 
 /**
  * All available updates in the system
@@ -17,6 +18,7 @@ export const ALL_UPDATES: UpdateDefinition[] = [
   memberPermissionsTableUpdate,
   syncCrdtColumnsUpdate,
   projectUpdatesAndTasksUpdate,
+  migrateSystemConfigsUpdate,
 ]
 
 /**
@@ -31,3 +33,4 @@ export { entitySchemaVersionUpdate } from './entity-schema-version'
 export { memberPermissionsTableUpdate } from './member-permissions-table'
 export { syncCrdtColumnsUpdate } from './sync-crdt-columns'
 export { projectUpdatesAndTasksUpdate } from './project-updates-and-tasks'
+export { migrateSystemConfigsUpdate } from './migrate-system-configs'

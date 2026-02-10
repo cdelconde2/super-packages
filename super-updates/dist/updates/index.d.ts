@@ -15,4 +15,5 @@ export { entitySchemaVersionUpdate } from './entity-schema-version';
 export { memberPermissionsTableUpdate } from './member-permissions-table';
 export { syncCrdtColumnsUpdate } from './sync-crdt-columns';
 export { projectUpdatesAndTasksUpdate } from './project-updates-and-tasks';
+export { migrateSystemConfigsUpdate } from './migrate-system-configs';
 //# sourceMappingURL=index.d.ts.map

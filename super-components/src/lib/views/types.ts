@@ -63,6 +63,7 @@ export type IconName =
   | "Mic"
   | "Layers"
   | "GitBranch"
+  | "GitMerge"
   | "Archive"
   | "TrendingUp"
   | "BarChart3"
@@ -247,12 +248,13 @@ export interface TopBarActionConfig {
   label: string
   icon: IconName
   action: string
-  variant: "outline" | "primary"
+  variant: "outline" | "primary" | "destructive"
 }
 
 export interface TopBarConfig {
   stats: TopBarStatConfig[]
   actions: TopBarActionConfig[]
+  menuActions?: TopBarActionConfig[]
 }
 
 // Sidebar
